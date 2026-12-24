@@ -152,7 +152,7 @@ const DL=k=>S.deep[k]||0,deepCost=x=>x[3]*Math.pow(x[4],DL(x[0]));
 const treeDone=()=>TREE.every(t=>S.tr[t[0]]);
 const catchMult=()=>inT("cold")?0:Math.pow(4,TL("cold"))*Math.pow(2,DL("hands"));
 const nFeats=()=>Object.keys(S.ft).length;
-const fresh=()=>({v:1,L:0,run:0,all:0,g:GENS.map(()=>0),u:{},emb:0,spent:0,tr:{},rel:{},req:0,catches:0,taps:0,nights:1,dawns:0,comets:0,beams:0,sig:0,best:0,t:Date.now(),snd:1,buy:1,q:null,time:0,sh:0,lens:"",lo:{},om:"",omc:null,bk:0,perf:0,gold:0,trips:0,boat:null,ft:{},mus:1,seen:{},trial:"",trd:{},deep:{}});
+const fresh=()=>({v:1,L:0,run:0,all:0,g:GENS.map(()=>0),u:{},emb:0,spent:0,tr:{},rel:{},req:0,catches:0,taps:0,nights:1,dawns:0,comets:0,beams:0,sig:0,best:0,t:Date.now(),snd:1,buy:1,q:null,time:0,sh:0,lens:"",lo:{},om:"",omc:null,bk:0,perf:0,gold:0,trips:0,boat:null,ft:{},mus:1,seen:{},trial:"",trd:{},deep:{},ac:1,au:1});
 let S=fresh();
 const has=k=>!!S.tr[k];
 const pf=()=>om("cheap")?.65:1;
@@ -187,7 +187,7 @@ function endTrial(won){const k=S.trial;S.trial="";if(won)S.trd[k]=TL(k)+1;newNig
 const goal=()=>GOALS[S.trial][TL(S.trial)];
 function goDark(){const e=embGain();if(e<1)return 0;S.emb+=e;newNight();return e}
 function morning(){S.dawns++;S.emb=0;S.spent=0;S.tr={};S.deep={};newNight()}
-function autoBuy(){if(has("ups"))for(const u of UPS)if(upVis(u)&&S.L>=u.c)buyUp(u);if(has("crew"))for(let i=GENS.length-1;i>=0;i--)if(!(inT("skel")&&i>4))for(let k=0;k<5&&cost(i)<=S.L*.12;k++)buyGen(i,1)}
+function autoBuy(){if(has("ups")&&S.au)for(const u of UPS)if(upVis(u)&&S.L>=u.c)buyUp(u);if(has("crew")&&S.ac)for(let i=GENS.length-1;i>=0;i--)if(!(inT("skel")&&i>4))for(let k=0;k<5&&cost(i)<=S.L*.12;k++)buyGen(i,1)}
 const pad=()=>{while(S.g.length<GENS.length)S.g.push(0)};
 calcUps();
 </script>
@@ -406,8 +406,9 @@ function drawTabs(){$("#tabs").innerHTML=TABS.filter(t=>t[0]!=="port"||portOpen(
 let rows=[],upKey="";
 const visGen=()=>{let n=2;if(inT("skel"))return 5;for(let i=0;i<GENS.length;i++)if(S.g[i]||S.run>=GENS[i][2]*.3)n=Math.max(n,i+2);return Math.min(n,GENS.length)};
 function render(){dirty=false;const p=$("#pane");
- if(tab==="crew"){const n=visGen();p.innerHTML=`<div class="bar"><span id="glob"></span><span class="seg">${[1,10,"Max"].map(b=>`<button data-buy="${b}" class="${S.buy==b?"on":""}">${b==="Max"?b:"×"+b}</button>`).join("")}</span></div>`+GENS.slice(0,n).map((g,i)=>`<button class="row" data-gen="${i}"><span class="ic">${icon(CREW[i],CREW[i].h>11?3:4)}</span><span class="t"><b>${g[0]}<s></s></b><small></small><div class="ms"><i></i></div></span><span class="c"></span></button>`).join("");rows=[...p.querySelectorAll(".row")]}
- else if(tab==="ups"){const v=UPS.filter(upVis);upKey=v.map(u=>u.id).join();p.innerHTML=v.length?v.map(u=>`<button class="row" data-up="${u.id}"><span class="ic">${icon(upIcon(u),upIcon(u).h>11?3:4)}</span><span class="t"><b>${u.n}</b><small>${u.d}</small></span><span class="c">${f(u.c)}</span></button>`).join(""):`<p class="note">${inT("rust")?"Everything has rusted. No upgrades this trial.":"Nothing to improve yet. Hire 5 of any crew to get ideas."}</p>`}
+ const sw=(k,t)=>`<button class="big ghost" style="margin:8px 0" data-auto="${k}">${t}: ${S[k]?"on":"off"}</button>`;
+ if(tab==="crew"){const n=visGen();p.innerHTML=(has("crew")?sw("ac","Auto-hire crew"):"")+`<div class="bar"><span id="glob"></span><span class="seg">${[1,10,"Max"].map(b=>`<button data-buy="${b}" class="${S.buy==b?"on":""}">${b==="Max"?b:"×"+b}</button>`).join("")}</span></div>`+GENS.slice(0,n).map((g,i)=>`<button class="row" data-gen="${i}"><span class="ic">${icon(CREW[i],CREW[i].h>11?3:4)}</span><span class="t"><b>${g[0]}<s></s></b><small></small><div class="ms"><i></i></div></span><span class="c"></span></button>`).join("");rows=[...p.querySelectorAll(".row")]}
+ else if(tab==="ups"){const v=UPS.filter(upVis);upKey=v.map(u=>u.id).join();p.innerHTML=(has("ups")?sw("au","Auto-buy upgrades"):"")+(v.length?v.map(u=>`<button class="row" data-up="${u.id}"><span class="ic">${icon(upIcon(u),upIcon(u).h>11?3:4)}</span><span class="t"><b>${u.n}</b><small>${u.d}</small></span><span class="c">${f(u.c)}</span></button>`).join(""):`<p class="note">${inT("rust")?"Everything has rusted. No upgrades this trial.":"Nothing to improve yet. Hire 5 of any crew to get ideas."}</p>`)}
  else if(tab==="sky"){const pos=k=>{const t=TREE.find(t=>t[0]===k);return[t[5]*3.4,t[6]*3+6]};
   p.innerHTML=`${S.trial?`<h2>Trial: ${TRIALS.find(t=>t[0]===S.trial)[1]}</h2><p class="note">${TRIALS.find(t=>t[0]===S.trial)[2]}. Reach ${f(goal())} light to pass.</p><button class="big ghost" id="quit">Give up the trial</button>`:`<h2>Let it go dark</h2><p class="note">Give up your light, crew and upgrades. Keep embers, and everything you've found. Each ember adds ${has("emb")?6:4}% to all light, forever, even once spent.</p><button class="big" id="dark"></button>`}${!S.trial&&(treeDone()||S.run>=DAWN||S.dawns)?`<button class="big ghost" id="morn" ${S.run<DAWN?"disabled":""}>${S.run<DAWN?"Morning needs "+f(DAWN)+" light in one night":"Open the door"}</button>`:""}
   <div class="bar"><span>Embers to spend: <b style="color:var(--lamp)">${f(embFree())}</b></span><span>${f(S.emb)} held, ×${f(embBonus())}</span></div>
@@ -442,6 +443,7 @@ document.addEventListener("click",e=>{const q=s=>e.target.closest(s);let t;
  if(t=q("[data-lens]")){const x=LENS.find(l=>l[0]===t.dataset.lens),c=lensCost(x),l=S.lo[x[0]]||0;if(l<10&&S.sh>=c){S.sh-=c;S.lo[x[0]]=l+1;if(!l)S.lens=x[0];chord([2,7,11]);save();render()}return}
  if(t=q("[data-fit]")){const k=t.dataset.fit;if(S.lo[k]){S.lens=S.lens===k?"":k;note(5);render()}return}
  if(t=q("[data-trip]")){const k=+t.dataset.trip;S.boat={k,t:Date.now()+TRIPS[k][1]*1000};chord([0,2,4]);save();return render()}
+ if(t=q("[data-auto]")){const k=t.dataset.auto;S[k]=S[k]?0:1;note(4);save();return render()}
  if(q("#mus")){S.mus=S.mus?0:1;note(4);return render()}
  if(q("#fold"))return fold(!document.body.classList.contains("wide"));
  if(t=q("[data-tab]")){if(document.body.classList.contains("wide"))fold(false);else if(t.dataset.tab===tab)return fold(true);tab=t.dataset.tab;marks[tab]=0;drawTabs();$("#pane").scrollTop=0;return render()}
