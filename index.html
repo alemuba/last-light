@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Last Light</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Last Light">
+<meta name="theme-color" content="#07151b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--ink:#07151b;--deep:#0c2129;--line:#1f3c45;--bone:#ece2ca;--dim:#8ca3a3;--lamp:#f6b93b;--red:#ee6040;--sea:#6fc3b2;
+--num:Didot,"Bodoni 72","Playfair Display",Georgia,serif;--ui:"Avenir Next","Gill Sans",Avenir,"Segoe UI",sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--ink);color:var(--bone);font:500 15px/1.35 var(--ui);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{display:flex;flex-direction:column;position:fixed;inset:0;max-width:560px;margin:auto}
+button{font:inherit;color:inherit;background:none;border:0;touch-action:manipulation;text-align:left}
+#top{position:relative;flex:0 0 47%;min-height:290px}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#hud{position:absolute;left:18px;right:18px;top:calc(env(safe-area-inset-top) + 8px);pointer-events:none;display:flex;justify-content:space-between;align-items:flex-start}
+#L{font:400 38px/1 var(--num);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+#rate{color:var(--dim);font-size:13px;margin-top:3px}
+#buff{text-align:right;font-size:13px;font-weight:600;color:var(--lamp);line-height:1.4}
+#req{display:block;width:100%;padding:9px 18px 10px;background:var(--deep);border-block:1px solid var(--line);position:relative;font-size:13.5px;min-height:42px}
+#req i{position:absolute;left:0;bottom:-1px;height:2px;background:var(--sea);width:0}
+#req b{color:var(--sea);font-weight:600;float:right;margin-left:12px}
+#req.done{background:var(--lamp);color:#211600}#req.done b{color:#211600}
+#pane{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 18px 16px}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:10px 0 4px;color:var(--dim);font-size:13px;gap:10px}
+.seg button{padding:7px 11px;color:var(--dim)}.seg .on{color:var(--lamp);font-weight:600}
+.row{display:flex;width:100%;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);opacity:.5;position:relative}
+.row.can{opacity:1}
+.row:active{background:var(--deep)}
+.row .n{font:400 26px/1 var(--num);width:44px;text-align:right;flex:none;color:var(--lamp);font-variant-numeric:lining-nums}
+.row .t{flex:1;min-width:0}.row .t b{font-weight:600;display:block}
+.row small{color:var(--dim);font-size:12.5px;display:block}
+.row .c{text-align:right;font-weight:600;font-size:14px;white-space:nowrap}
+.row.can .c{color:var(--lamp)}
+.ms{height:2px;background:var(--line);margin-top:6px}.ms i{display:block;height:100%;background:var(--red)}
+#tabs{display:flex;border-top:1px solid var(--line);background:var(--deep);padding-bottom:max(env(safe-area-inset-bottom) - 10px,0px)}
+#tabs button{flex:1;text-align:center;padding:14px 2px;color:var(--dim);font-size:13.5px;position:relative}
+#tabs .on{color:var(--bone);font-weight:600;box-shadow:inset 0 2px var(--lamp)}
+#tabs .dot:after{content:"";position:absolute;top:9px;right:calc(50% - 28px);width:7px;height:7px;border-radius:50%;background:var(--red)}
+.big{display:block;width:100%;text-align:center;padding:14px;margin:12px 0;background:var(--lamp);color:#211600;font-weight:600;border-radius:4px}
+.big[disabled]{background:var(--line);color:var(--dim)}
+.ghost{background:none;border:1px solid var(--line);color:var(--bone)}
+p.note{color:var(--dim);font-size:13.5px;margin:10px 0}
+h2{font:400 23px/1.15 var(--num);margin:16px 0 4px}
+#tree{width:100%;display:block}
+.relics{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);margin-top:10px}
+.relics div{background:var(--ink);padding:12px 8px;min-height:92px;font-size:12.5px;line-height:1.25}
+.relics .no{color:#3d5a62}.relics b{display:block;font:400 17px var(--num);color:var(--lamp)}
+.relics .r1 b{color:var(--sea)}.relics .r2 b{color:var(--red)}
+.sig{padding:12px 0;border-bottom:1px solid var(--line);font:400 17px/1.4 var(--num)}
+.sig small{display:block;font:500 12px var(--ui);color:var(--red);margin-bottom:3px}
+#modal{position:fixed;inset:0;background:#040c10d9;display:none;align-items:flex-end;justify-content:center;z-index:9}
+#modal.on{display:flex}
+#box{background:var(--deep);border-top:2px solid var(--lamp);width:100%;max-width:560px;padding:22px 20px calc(env(safe-area-inset-bottom) + 20px);max-height:85%;overflow:auto}
+#box p{margin:10px 0}textarea{width:100%;height:84px;background:var(--ink);color:var(--bone);border:1px solid var(--line);font:12px monospace;padding:8px;-webkit-user-select:text;user-select:text}
+#toast{position:absolute;left:18px;right:18px;bottom:10px;text-align:center;pointer-events:none;font:400 17px/1.25 var(--num);transition:opacity .4s;opacity:0;text-shadow:0 0 8px var(--ink),0 0 8px var(--ink)}
+</style>
+</head>
+<body>
+<div id="top"><canvas id="cv"></canvas>
+<div id="hud"><div><div id="L">0</div><div id="rate"></div></div><div id="buff"></div></div><div id="toast"></div></div>
+<button id="req"></button>
+<div id="pane"></div>
+<div id="tabs"></div>
+<div id="modal"><div id="box"></div></div>
+<script id="core">
+// ---------- rules (no DOM in this block, so it can be simulated) ----------
+const GENS=[
+["Match","Strikes itself. Worries about it.",15,.3],
+["Moth","Carries light home in its wings.",130,2],
+["Lamplighter","Still doing the rounds. Nobody told him.",1500,14],
+["Leashed comet","Good boy. Sheds.",1.8e4,95],
+["Retired sun","Agreed to come back part-time.",2.4e5,680],
+["Pulsar choir","Knows one song. Knows it well.",3.6e6,5200],
+["Nebula orchard","Ripe stars, picked by hand.",6e7,4.2e4],
+["Galaxy loom","Weaves arms onto anything.",1.1e9,3.7e5],
+["Tame black hole","Gives back what it took. With interest.",2.4e10,3.6e6],
+["Spare Big Bang","Do not shake.",7e11,4e7]];
+const UPS=[];
+[["Damp-proof tips","Matches that remember fire"],["Porch-light training","Moths with ambitions"],["A longer pole","Union wages"],["Retractable leash","Treats"],["Sunscreen for everyone","Second retirement cancelled"],["Harmony","A key change"],["Ladders","Grafted supernovae"],["Finer thread","Spiral patterns"],["House training","Teaching it to share"],["Bubble wrap","Shaking it, slightly"]]
+.forEach((p,i)=>{UPS.push({id:"g"+i+"a",n:p[0],d:GENS[i][0]+" output ×2",c:GENS[i][2]*12,g:i,m:2,need:5});UPS.push({id:"g"+i+"b",n:p[1],d:GENS[i][0]+" output ×3",c:GENS[i][2]*600,g:i,m:3,need:25})});
+[["Warmer gloves",150,3],["Polished lens",6e3,3],["Brass bearings",3e5,3],["Fresnel rings",4e7,3],["Captured daylight",9e9,4],["The good bulb",4e12,5]].forEach((p,i)=>UPS.push({id:"t"+i,n:p[0],d:"Your taps ×"+p[2],c:p[1],tap:p[2]}));
+[["Beam pays for itself",2e4,.02],["Keeper's share",8e6,.03],["Hands-on management",6e10,.05]].forEach((p,i)=>UPS.push({id:"s"+i,n:p[0],d:"Taps also earn "+p[2]*100+"% of your light per second",c:p[1],sh:p[2]}));
+[["Tea",1e6,1.5],["A chair that reclines",2e9,1.75],["Somebody to talk to",5e12,2],["A window",2e16,3],["Weather",1e20,4],["Tuesday",1e25,5]].forEach((p,i)=>UPS.push({id:"a"+i,n:p[0],d:"Everything ×"+p[2],c:p[1],all:p[2]}));
+UPS.sort((a,b)=>a.c-b.c);
+// memory constellation: id,name,desc,cost,parent,x,y
+const TREE=[
+["pilot","Pilot light","Start each night with 10 Matches, 10 Moths and 5 Lamplighters",1,null,50,92],
+["hand","Steady hand","Catch window 40% wider",2,"pilot",27,80],
+["shift","Longer shifts","Away earnings last 24h at full rate (was 8h at half)",4,"pilot",73,82],
+["two","Second drifter","Two things to catch at once",7,"hand",13,64],
+["bait","Comet bait","Comets come twice as often",10,"shift",88,67],
+["ups","Standing orders","Upgrades buy themselves",12,"pilot",50,70],
+["flare","Slow burn","Full Beam lasts twice as long",20,"two",24,48],
+["lost","Bigger pockets","Twice the chance of finding lost things",25,"bait",78,50],
+["crew","The apprentice","Hires crew for you when it's cheap",45,"ups",50,52],
+["auto","Self-winding beam","The beam makes a catch by itself every 4 seconds",120,"crew",38,36],
+["emb","Bright memories","Each ember is worth 6% (was 4%)",300,"lost",66,34],
+["cheap","Bulk discount","Crew prices rise more slowly",1200,"auto",20,26],
+["three","Third drifter","Three things to catch at once",4000,"emb",84,22],
+["hum","It all hums","Everything ×5",1.5e4,"cheap",40,14],
+["dawn","A line of grey","Everything ×20",2e5,"hum",62,6]];
+const RELICS=[["A left shoe",0],["The sound of rain",0],["Library card, overdue",0],["Someone's Tuesday",0],["A key to nothing",0],["Half a sandwich",0],["Postcard: wish you were",0],["A dog's name",0],["Bus ticket, unused",0],["The smell of bread",0],["Seven buttons",0],["An apology",0],
+["The colour green",1],["A whole summer",1],["Gravity (small)",1],["The last joke",1],["A lullaby",1],["North",1],["An ocean, folded",1],["Someone's handwriting",1],
+["Yesterday",2],["The first word",2],["A door",2],["You, laughing",2]];
+const RB=[.04,.12,.5];
+const DAWN=1e33;
+const fresh=()=>({v:1,L:0,run:0,all:0,g:GENS.map(()=>0),u:{},emb:0,spent:0,tr:{},rel:{},req:0,catches:0,taps:0,nights:1,dawns:0,comets:0,beams:0,sig:0,best:0,t:Date.now(),snd:1,buy:1,q:null,time:0});
+let S=fresh();
+const has=k=>!!S.tr[k];
+const growth=()=>has("cheap")?1.135:1.15;
+const cost=(i,n=1)=>{const r=growth();return GENS[i][2]*Math.pow(r,S.g[i])*(Math.pow(r,n)-1)/(r-1)};
+const maxBuy=i=>{const r=growth();return Math.max(0,Math.floor(Math.log(S.L*(r-1)/(GENS[i][2]*Math.pow(r,S.g[i]))+1)/Math.log(r)))};
+const MS=[10,25,50,75,100];
+const nextMs=n=>MS.find(m=>m>n)||(Math.floor(n/50)+1)*50;
+const prevMs=n=>n<100?([...MS].reverse().find(m=>m<=n)||0):Math.floor(n/50)*50;
+const msMult=n=>{let k=0;for(const m of MS)if(n>=m)k++;let r=Math.pow(2,k);if(n>=100)r*=2*Math.pow(3,Math.floor((n-100)/50));return r};
+const relicBonus=()=>{let b=0;for(const k in S.rel)b+=RB[RELICS[k][1]]*S.rel[k];return b};
+const embBonus=()=>1+S.emb*(has("emb")?.06:.04);
+let UM=null;
+function calcUps(){UM={g:GENS.map(()=>1),tap:1,sh:0,all:1};for(const u of UPS)if(S.u[u.id]){if(u.m)UM.g[u.g]*=u.m;if(u.tap)UM.tap*=u.tap;if(u.sh)UM.sh+=u.sh;if(u.all)UM.all*=u.all}}
+const globalMult=()=>UM.all*embBonus()*(1+relicBonus())*(1+S.req*.01)*(has("hum")?5:1)*(has("dawn")?20:1)*Math.pow(25,S.dawns);
+const genRate=i=>GENS[i][3]*S.g[i]*msMult(S.g[i])*UM.g[i]*globalMult();
+const baseLps=()=>{let s=0;for(let i=0;i<GENS.length;i++)s+=genRate(i);return s};
+const tapVal=()=>UM.tap*globalMult()+UM.sh*baseLps();
+const earn=x=>{S.L+=x;S.run+=x;S.all+=x};
+const embGain=()=>Math.floor(Math.pow(S.run/2e8,.36)*Math.pow(3,S.dawns));
+const embFree=()=>S.emb-S.spent;
+function buyGen(i,n){if(n<1)return false;const c=cost(i,n);if(S.L<c)return false;S.L-=c;S.g[i]+=n;return true}
+function buyUp(u){if(S.u[u.id]||S.L<u.c)return false;S.L-=u.c;S.u[u.id]=1;calcUps();return true}
+const upVis=u=>!S.u[u.id]&&(u.need?S.g[u.g]>=u.need:S.run>=u.c*.25);
+const treeOpen=t=>!S.tr[t[0]]&&(!t[4]||S.tr[t[4]]);
+function buyTree(t){if(!treeOpen(t)||embFree()<t[3])return false;S.spent+=t[3];S.tr[t[0]]=1;return true}
+function newNight(){S.L=0;S.run=0;S.g=GENS.map(()=>0);S.u={};if(has("pilot")){S.g[0]=10;S.g[1]=10;S.g[2]=5}S.nights++;S.q=null;calcUps()}
+function goDark(){const e=embGain();if(e<1)return 0;S.emb+=e;newNight();return e}
+function morning(){S.dawns++;S.emb=0;S.spent=0;S.tr={};newNight()}
+function autoBuy(){if(has("ups"))for(const u of UPS)if(upVis(u)&&S.L>=u.c)buyUp(u);if(has("crew"))for(let i=9;i>=0;i--)if(cost(i)<=S.L*.12)buyGen(i,1)}
+calcUps();
+</script>
+<script>
+const $=s=>document.querySelector(s),TAU=Math.PI*2,KEY="lastlight1";
+const SUF=["","K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc","UDc","DDc","TDc","QaDc","QiDc","SxDc","SpDc","OcDc","NoDc","Vg"];
+const f=n=>{if(n<1e3)return n<10&&n%1?n.toFixed(1):""+Math.floor(n);const e=Math.floor(Math.log10(n)/3+1e-9);if(e>=SUF.length)return n.toExponential(2).replace("+","");const v=n/Math.pow(1000,e);return (v<10?v.toFixed(2):v<100?v.toFixed(1):v.toFixed(0))+SUF[e]};
+const dur=s=>s<60?Math.ceil(s)+"s":s<3600?Math.round(s/60)+" min":(s/3600).toFixed(1)+" h";
+const rnd=(a,b)=>a+Math.random()*(b-a);
+// ---------- story ----------
+const SIG=[
+[0,"Shift notes","The universe went out at 4:12 this morning. You have the lamp. Things still drift past out there. Tap when the beam crosses one."],
+[400,"Shift notes","A star came back on. Just the one. Mark it down: working order, slightly smug."],
+[2e4,"Static, 3 seconds","...lo? ...anyone on this chan..."],
+[1e6,"Dispatch","Please ignore any voices on the radio. There is nobody left to have them. Kind regards, nobody."],
+[5e7,"Voice, faint","Hello? I can see your lamp. I thought mine was the only one."],
+[1e9,"Voice","I'm in the other lighthouse. I don't know which direction that is any more. You found my shoe, I think."],
+[3e11,"Voice","If the light gets too heavy, let it go dark. It sounds wrong, I know. The embers remember the way back up."],
+[1e14,"Dispatch","We have reviewed the voice and concede that it is technically somebody."],
+[1e17,"Voice","I had a dog. I can't get the name back. If it drifts past, would you hold on to it for me?"],
+[1e20,"Voice","Funny thing. My logbook has your handwriting in it."],
+[1e23,"Voice","I've worked it out. I'm not far away. I'm early. Or you are. I'm the shift before yours."],
+[1e27,"Voice","Every night somebody keeps the lamp until there's enough light to begin again. Then they get to go outside."],
+[1e30,"Dispatch","Morning is now authorised. We didn't think we'd need the form. It's a nice form."],
+[1e33,"Voice","There. Look at the edge of it. That's grey. That isn't black any more, that's grey. Go and open the door."]];
+// ---------- requests ----------
+const REQ={
+ catch:[n=>`Catch ${n} drifters`,()=>Math.round(rnd(6,14)),()=>S.catches],
+ beam:[n=>n>1?`Reach Full Beam ${n} times`:"Reach Full Beam once",()=>S.beams<3?1:Math.round(rnd(1,3)),()=>S.beams],
+ hire:[n=>`Hire ${n} crew`,()=>Math.round(rnd(5,15)),()=>S.g.reduce((a,b)=>a+b,0)],
+ comet:[()=>"Tap a comet as it passes",()=>1,()=>S.comets],
+ earn:[n=>`Gather ${f(n)} light`,()=>Math.max(100,lps()*rnd(90,240)),()=>S.all]};
+function newReq(){let ks=Object.keys(REQ);if(S.req<1)ks=["catch"];else if(S.req<2)ks=["hire"];else if(S.req<3)ks=["beam"];ks=ks.filter(k=>!S.q||k!==S.q.k||ks.length<2);
+ const k=ks[Math.floor(Math.random()*ks.length)];const n=S.req<1?5:REQ[k][1]();S.q={k,n,s:REQ[k][2](),w:Math.round(rnd(4,10))}}
+const reqProg=()=>Math.max(0,REQ[S.q.k][2]()-S.q.s);
+const reqReward=()=>Math.max(60*Math.pow(3,Math.min(S.req,4)),baseLps()*60*S.q.w);
+// ---------- live state ----------
+let combo=0,comboT=0,beam=0,flareT=0,buffT=0,buffM=1,tapT=0,comet=null,cometIn=35,autoT=0,tab="crew",parts=[],floats=[],shake=0,flash=0,drift=[],dirty=true;
+const lps=()=>baseLps()*liveMult();
+const liveMult=()=>(flareT>0?5:1)*(buffT>0?buffM:1);
+const nDrift=()=>1+has("two")+has("three");
+const win=()=>.25*(has("hand")?1.4:1);
+const speed=()=>2.3*(1+Math.min(combo,10)*.05);
+const GL="◐✦⚷♪✉☂⌂⚓☾❋".split("");
+function addDrift(){let a,t=0;do{a=(beam+rnd(1.3,4.8))%TAU}while(drift.some(d=>Math.abs(ang(d.a-a))<.7)&&t++<20);drift.push({a,g:GL[Math.floor(Math.random()*GL.length)],b:0})}
+const ang=x=>{x=(x%TAU+TAU)%TAU;return x>Math.PI?x-TAU:x};
+// ---------- sound ----------
+let ac;const SC=[0,2,4,7,9,12,14,16,19,21,24,26,28];
+function note(i,type="sine",v=.09,d=.25,base=294){if(!S.snd)return;try{ac=ac||new(window.AudioContext||webkitAudioContext)();if(ac.state!=="running")ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.value=base*Math.pow(2,SC[Math.min(i,12)]/12);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const chord=a=>a.forEach((n,i)=>setTimeout(()=>note(n,"triangle",.09,.6),i*70));
+// ---------- canvas ----------
+const cv=$("#cv"),cx=cv.getContext("2d");let W,H,D,X,Y,R,sky;
+function size(){D=Math.min(devicePixelRatio||1,3);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*D;cv.height=H*D;X=W/2;Y=H*.58;R=Math.min(W*.36,H*.34);drawSky()}
+// the sky is a record of progress: every hire relights a star
+function rng(s){return()=>(s=Math.imul(s^s>>>15,1|s),s^=s+Math.imul(s^s>>>7,61|s),((s^s>>>14)>>>0)/4294967296)}
+let skyN=-1;
+function drawSky(){sky=sky||document.createElement("canvas");sky.width=W*D;sky.height=H*D;const c=sky.getContext("2d"),r=rng(77+S.nights*13);c.scale(D,D);const n=S.g.reduce((a,b)=>a+b,0);skyN=n;
+ const top=S.g.reduce((a,b,i)=>b?i:a,0);const gr=c.createLinearGradient(0,0,0,H);gr.addColorStop(0,"#07151b");gr.addColorStop(1,`hsl(${198-top*3},${45+top*2}%,${8+top*1.3}%)`);c.fillStyle=gr;c.fillRect(0,0,W,H);
+ const cols=["#ece2ca","#f6b93b","#6fc3b2","#ee6040"];let px,py;
+ for(let i=0;i<Math.min(n,700);i++){const x=r()*W,y=r()*H,m=r(),k=r();c.globalAlpha=.35+m*.6;c.fillStyle=cols[k<.7?0:k<.85?1:k<.95?2:3];const s=m>.96?2.1:.5+m*.9;c.beginPath();c.arc(x,y,s,0,TAU);c.fill();
+  if(i%25>19&&px!==undefined&&Math.hypot(px-x,py-y)<W*.5){c.globalAlpha=.16;c.strokeStyle="#ece2ca";c.lineWidth=.8;c.beginPath();c.moveTo(px,py);c.lineTo(x,y);c.stroke()}px=x;py=y}
+ c.globalAlpha=1}
+function burst(x,y,n,col){for(let i=0;i<n&&parts.length<160;i++){const a=rnd(0,TAU),v=rnd(30,190);parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:rnd(.4,.9),c:col})}}
+const float=(x,y,t,big,c)=>{if(floats.length>24)floats.shift();floats.push({x,y,t,l:1,s:big?25:16,c:c||"#ece2ca"})};
+function draw(dt){
+ cx.setTransform(D,0,0,D,0,0);cx.drawImage(sky,0,0,W,H);
+ if(shake>0){cx.translate(rnd(-shake,shake),rnd(-shake,shake));shake=Math.max(0,shake-dt*24)}
+ const hot=flareT>0,col=hot?"#ee6040":"#f6b93b",top=S.g.reduce((a,b,i)=>b?i:a,-1);
+ // beam
+ const len=Math.hypot(W,H),w=hot?.34:.17;let g=cx.createRadialGradient(X,Y,R*.2,X,Y,len*.62);g.addColorStop(0,hot?"#ee6040cc":"#f6b93bb0");g.addColorStop(1,"#f6b93b00");cx.fillStyle=g;cx.beginPath();cx.moveTo(X,Y);cx.arc(X,Y,len,beam-w,beam+w);cx.fill();
+ if(hot){cx.beginPath();cx.moveTo(X,Y);cx.arc(X,Y,len,beam+Math.PI-w,beam+Math.PI+w);cx.fill()}
+ // dial
+ cx.strokeStyle="#ece2ca40";cx.lineWidth=1;cx.beginPath();cx.arc(X,Y,R,0,TAU);cx.stroke();
+ for(let i=0;i<60;i++){const a=i/60*TAU,l=i%5?4:9;cx.beginPath();cx.moveTo(X+Math.cos(a)*(R-l),Y+Math.sin(a)*(R-l));cx.lineTo(X+Math.cos(a)*R,Y+Math.sin(a)*R);cx.stroke()}
+ // combo arc
+ if(combo||hot){cx.strokeStyle=col;cx.lineWidth=4;cx.beginPath();cx.arc(X,Y,R+7,-Math.PI/2,-Math.PI/2+TAU*(hot?flareT/flareLen():combo/10));cx.stroke()}
+ // drifters
+ cx.textAlign="center";cx.textBaseline="middle";
+ for(const d of drift){d.b=Math.min(1,d.b+dt*4);const x=X+Math.cos(d.a)*R,y=Y+Math.sin(d.a)*R,lit=Math.abs(ang(beam-d.a))<win();
+  cx.strokeStyle=lit?"#fff":"#6fc3b2";cx.lineWidth=lit?5:3;cx.beginPath();cx.arc(X,Y,R,d.a-win()*d.b,d.a+win()*d.b);cx.stroke();
+  cx.fillStyle=lit?"#f6b93b":"#07151b";cx.beginPath();cx.arc(x,y,17*d.b*(lit?1.15:1),0,TAU);cx.fill();cx.lineWidth=1.5;cx.stroke();
+  cx.fillStyle=lit?"#07151b":"#6fc3b2";cx.font="17px Apple Symbols,'Segoe UI Symbol',sans-serif";cx.fillText(d.g+"\uFE0E",x,y+1)}
+ // lamp: grows with the best crew you own, and turns into a leashed singularity
+ const pr=R*(.2+.022*(top+1))*(1+tapT*.18);tapT=Math.max(0,tapT-dt*6);
+ g=cx.createRadialGradient(X,Y,0,X,Y,pr*2.6);g.addColorStop(0,"#fff3cf");g.addColorStop(.3,col);g.addColorStop(1,"#f6b93b00");cx.fillStyle=g;cx.beginPath();cx.arc(X,Y,pr*2.6,0,TAU);cx.fill();
+ if(top>=8){cx.fillStyle="#020507";cx.beginPath();cx.arc(X,Y,pr,0,TAU);cx.fill();cx.strokeStyle="#fff3cf";cx.lineWidth=2.5;cx.stroke();cx.strokeStyle=col;cx.lineWidth=5;cx.beginPath();cx.ellipse(X,Y,pr*1.75,pr*.4,-.35,0,TAU);cx.stroke()}
+ else{cx.fillStyle="#fff3cf";cx.beginPath();cx.arc(X,Y,pr*.62,0,TAU);cx.fill();cx.strokeStyle="#07151b";cx.lineWidth=2;for(let i=-1;i<2;i++){cx.beginPath();cx.moveTo(X+i*pr*.5,Y-pr);cx.lineTo(X+i*pr*.5,Y+pr);cx.stroke()}cx.fillStyle="#07151b";cx.fillRect(X-pr*.85,Y+pr*.9,pr*1.7,4);cx.fillRect(X-pr*.85,Y-pr*.9-4,pr*1.7,4)}
+ // comet
+ if(comet){const c=comet;for(let i=0;i<14;i++){cx.globalAlpha=(1-i/14)*.7;cx.fillStyle=i<3?"#fff":"#6fc3b2";cx.beginPath();cx.arc(c.x-c.vx*i*.028,c.y-c.vy*i*.028,11-i*.65,0,TAU);cx.fill()}cx.globalAlpha=1;cx.strokeStyle="#fff";cx.lineWidth=1.5;cx.beginPath();cx.arc(c.x,c.y,20+Math.sin(c.t*9)*4,0,TAU);cx.stroke()}
+ for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.97;p.vy*=.97;p.l-=dt;cx.globalAlpha=Math.max(0,p.l);cx.fillStyle=p.c;cx.fillRect(p.x-1.5,p.y-1.5,3,3)}parts=parts.filter(p=>p.l>0);
+ for(const p of floats){p.y-=46*dt;p.l-=dt*1.15;cx.globalAlpha=Math.max(0,Math.min(1,p.l*1.6));cx.font=`${p.s}px Didot,Georgia,serif`;cx.lineWidth=3;cx.strokeStyle="#07151b";cx.strokeText(p.t,p.x,p.y);cx.fillStyle=p.c;cx.fillText(p.t,p.x,p.y)}floats=floats.filter(p=>p.l>0);cx.globalAlpha=1;
+ if(flash>0){cx.fillStyle=`rgba(255,243,207,${flash*.55})`;cx.fillRect(-20,-20,W+40,H+40);flash=Math.max(0,flash-dt*2)}
+}
+// ---------- actions ----------
+const flareLen=()=>has("flare")?20:10;
+let toastT;function toast(t){const e=$("#toast");e.textContent=t;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>e.style.opacity=0,2800)}
+function doCatch(d,auto){const x=X+Math.cos(d.a)*R,y=Y+Math.sin(d.a)*R;drift.splice(drift.indexOf(d),1);S.catches++;
+ if(!auto&&flareT<=0){combo++;comboT=7}
+ const crit=Math.random()<.08,v=tapVal()*liveMult()*10*(1+combo*.15)*(crit?8:1);earn(v);
+ float(x,y-20,"+"+f(v)+(crit?"!":""),crit||!auto,crit?"#ee6040":"#f6b93b");burst(x,y,crit?34:auto?5:14,crit?"#ee6040":"#f6b93b");
+ if(!auto){note(combo,"triangle",.13,.4);if(crit){shake=7;chord([4,7,9])}}
+ const p=.03*(has("lost")?2:1)*(auto?.3:1);if((S.catches===4&&!Object.keys(S.rel).length)||Math.random()<p)findRelic();
+ if(combo>=10){combo=0;flareT=flareLen();S.beams++;flash=1;shake=9;chord([0,4,7,9,12]);toast("Full Beam. Everything ×5")}
+ addDrift()}
+function findRelic(){const r=Math.random(),tier=r<.03?2:r<.2?1:0;const pool=RELICS.map((x,i)=>i).filter(i=>RELICS[i][1]===tier&&(S.rel[i]||0)<10);if(!pool.length)return;const i=pool[Math.floor(Math.random()*pool.length)],nu=!S.rel[i];S.rel[i]=(S.rel[i]||0)+1;chord([2,4,9,12]);toast((nu?"Found: ":"Another: ")+RELICS[i][0]);burst(X,Y,30,"#6fc3b2");if(nu)mark("drawer");dirty=true}
+function hitComet(){const x=comet.x,y=comet.y;comet=null;S.comets++;burst(x,y,40,"#6fc3b2");shake=6;chord([0,7,12]);const r=Math.random();
+ if(r<.45){const v=Math.max(50,Math.min(baseLps()*900,S.L*.25+baseLps()*240));earn(v);float(X,Y-R*.5,"+"+f(v),1,"#6fc3b2");toast("The comet leaves "+f(v)+" light")}
+ else if(r<.8){buffM=7;buffT=30;toast("Tailwind. Everything ×7 for 30s")}
+ else if(r<.93){flareT=flareLen()*1.5;flash=1;S.beams++;toast("Straight to Full Beam")}
+ else findRelic()}
+cv.addEventListener("pointerdown",e=>{e.preventDefault();const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
+ if(comet&&Math.hypot(comet.x-x,comet.y-y)<50)return hitComet();
+ S.taps++;tapT=1;const d=drift.find(d=>Math.abs(ang(beam-d.a))<win()+.05);
+ if(d)return doCatch(d);
+ const v=tapVal()*liveMult();earn(v);if(combo>0)combo=Math.max(0,combo-1);float(x+rnd(-14,14),y-14,"+"+f(v));note(0,"sine",.05,.12,196)});
+// ---------- UI ----------
+const TABS=[["crew","Crew"],["ups","Upgrades"],["sky","Memory"],["drawer","Found"],["log","Radio"]];const marks={};
+function mark(k){if(tab!==k){marks[k]=1;drawTabs()}}
+function drawTabs(){$("#tabs").innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" class="${tab===t[0]?"on":""} ${marks[t[0]]?"dot":""}">${t[1]}</button>`).join("")}
+let rows=[],upKey="";
+const visGen=()=>{let n=2;for(let i=0;i<GENS.length;i++)if(S.g[i]||S.run>=GENS[i][2]*.3)n=Math.max(n,i+2);return Math.min(n,GENS.length)};
+function render(){dirty=false;const p=$("#pane");
+ if(tab==="crew"){const n=visGen();p.innerHTML=`<div class="bar"><span id="glob"></span><span class="seg">${[1,10,"Max"].map(b=>`<button data-buy="${b}" class="${S.buy==b?"on":""}">${b==="Max"?b:"×"+b}</button>`).join("")}</span></div>`+GENS.slice(0,n).map((g,i)=>`<button class="row" data-gen="${i}"><span class="n"></span><span class="t"><b>${g[0]}</b><small></small><div class="ms"><i></i></div></span><span class="c"></span></button>`).join("");rows=[...p.querySelectorAll(".row")]}
+ else if(tab==="ups"){const v=UPS.filter(upVis);upKey=v.map(u=>u.id).join();p.innerHTML=v.length?v.map(u=>`<button class="row" data-up="${u.id}"><span class="t"><b>${u.n}</b><small>${u.d}</small></span><span class="c">${f(u.c)}</span></button>`).join(""):`<p class="note">Nothing to improve yet. Hire 5 of any crew to get ideas.</p>`}
+ else if(tab==="sky"){const pos=k=>{const t=TREE.find(t=>t[0]===k);return[t[5]*3.4,t[6]*2.6+8]};
+  p.innerHTML=`<h2>Let it go dark</h2><p class="note">Give up your light, crew and upgrades. Keep embers, and everything you've found. Each ember adds ${has("emb")?6:4}% to all light, forever, even once spent.</p><button class="big" id="dark"></button>${S.run>=DAWN||S.dawns?`<button class="big ghost" id="morn" ${S.run<DAWN?"disabled":""}>${S.run<DAWN?"Morning needs "+f(DAWN)+" light in one night":"Open the door"}</button>`:""}
+  <div class="bar"><span>Embers to spend: <b style="color:var(--lamp)">${f(embFree())}</b></span><span>${f(S.emb)} held, ×${f(embBonus())}</span></div>
+  <svg id="tree" viewBox="0 0 340 268">${TREE.filter(t=>t[4]).map(t=>{const a=pos(t[0]),b=pos(t[4]);return`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${S.tr[t[0]]?"#f6b93b":"#1f3c45"}" stroke-width="1.5"/>`}).join("")}${TREE.map(t=>{const a=pos(t[0]),o=S.tr[t[0]],op=treeOpen(t),can=op&&embFree()>=t[3];return`<g data-tree="${t[0]}"><circle cx="${a[0]}" cy="${a[1]}" r="22" fill="transparent"/><circle cx="${a[0]}" cy="${a[1]}" r="${o?8:can?10:6}" fill="${o?"#f6b93b":can?"#ee6040":"#07151b"}" stroke="${op||o?"#ece2ca":"#1f3c45"}" stroke-width="1.5"/>${op?`<text x="${a[0]}" y="${a[1]+23}" fill="#8ca3a3" font-size="11" text-anchor="middle">${f(t[3])}</text>`:""}</g>`}).join("")}</svg><p class="note">Tap a star to see what it remembers.</p>`}
+ else if(tab==="drawer"){const n=Object.keys(S.rel).length;p.innerHTML=`<h2>${n} of ${RELICS.length} lost things</h2><p class="note">They turn up when you catch drifters. Together: +${Math.round(relicBonus()*100)}% light, kept forever.</p><div class="relics">${RELICS.map((r,i)=>S.rel[i]?`<div class="r${r[1]}"><b>+${Math.round(RB[r[1]]*S.rel[i]*100)}%</b>${r[0]}${S.rel[i]>1?" ×"+S.rel[i]:""}</div>`:`<div class="no"><b style="color:inherit">?</b>${["Lost","Rare","Impossible"][r[1]]}</div>`).join("")}</div>`}
+ else{p.innerHTML=SIG.slice(0,S.sig).reverse().map(s=>`<div class="sig"><small>${s[1]}</small>${s[2]}</div>`).join("")+`<h2>Logbook</h2><p class="note">Night ${S.nights}${S.dawns?`, after ${S.dawns} morning${S.dawns>1?"s":""}`:""}. ${f(S.catches)} catches, ${f(S.beams)} Full Beams, ${f(S.comets)} comets, ${f(S.req)} requests done (+${S.req}% light). ${f(S.all)} light all told, over ${dur(S.time)} at the lamp.</p><button class="big ghost" id="snd">Sound: ${S.snd?"on":"off"}</button><button class="big ghost" id="bk">Back up or restore</button>`}
+ update()}
+const buyN=i=>S.buy==="Max"?Math.max(1,maxBuy(i)):+S.buy;
+function update(){
+ $("#L").textContent=f(S.L);$("#rate").textContent=f(lps())+" light per second";
+ $("#buff").innerHTML=[flareT>0?`Full Beam ×5<br>${Math.ceil(flareT)}s`:combo?`${combo} in a row`:"",buffT>0?`Tailwind ×${buffM} ${Math.ceil(buffT)}s`:""].filter(Boolean).join("<br>");
+ if(S.q){const p=reqProg(),d=p>=S.q.n,q=$("#req");q.className=d?"done":"";const h=d?`Request done. Tap to collect<b>+${f(reqReward())}</b>`:`${REQ[S.q.k][0](S.q.n)}<b>+${f(reqReward())}</b><i style="width:${Math.min(100,p/S.q.n*100)}%"></i>`;if(q._h!==h){q.innerHTML=h;q._h=h}}
+ if(tab==="crew"){if(rows.length!==visGen())return render();$("#glob").textContent="All light ×"+f(globalMult());rows.forEach((r,i)=>{const n=buyN(i),c=cost(i,n);r.classList.toggle("can",S.L>=c);const k=r.children;k[0].textContent=S.g[i];const nm=nextMs(S.g[i]),pm=prevMs(S.g[i]);k[1].children[1].textContent=S.g[i]?`${f(genRate(i))}/s · ${nm>100?"×3":nm===100?"×4":"×2"} at ${nm}`:GENS[i][1];k[1].children[2].firstChild.style.width=(S.g[i]-pm)/(nm-pm)*100+"%";k[2].textContent=(n>1?"×"+n+"  ":"")+f(c)})}
+ else if(tab==="ups"){if(UPS.filter(upVis).map(u=>u.id).join()!==upKey)return render();document.querySelectorAll("[data-up]").forEach(r=>r.classList.toggle("can",S.L>=UPS.find(u=>u.id===r.dataset.up).c))}
+ else if(tab==="sky"){const g=embGain(),b=$("#dark");b.disabled=g<1;b.textContent=g<1?`First ember at ${f(2e8/Math.pow(3,S.dawns/.36))} light tonight`:`Go dark for ${f(g)} ember${g>1?"s":""}`}
+ const uu=UPS.some(u=>upVis(u)&&S.L>=u.c);if(uu&&tab!=="ups"!==!!marks.ups){marks.ups=uu&&tab!=="ups";drawTabs()}else if(!uu&&marks.ups){marks.ups=0;drawTabs()}
+ const ds=embGain()>=Math.max(3,S.emb)||TREE.some(t=>treeOpen(t)&&embFree()>=t[3]);if(!!marks.sky!==(ds&&tab!=="sky")){marks.sky=ds&&tab!=="sky";drawTabs()}
+}
+function modal(h){$("#box").innerHTML=h;$("#modal").classList.add("on")}
+const closeM=()=>$("#modal").classList.remove("on");
+document.addEventListener("click",e=>{const q=s=>e.target.closest(s);let t;
+ if(e.target.id==="modal"||q("[data-x]"))return closeM();
+ if(t=q("[data-tab]")){tab=t.dataset.tab;marks[tab]=0;drawTabs();$("#pane").scrollTop=0;return render()}
+ if(t=q("[data-buy]")){S.buy=t.dataset.buy==="Max"?"Max":+t.dataset.buy;return render()}
+ if(t=q("[data-gen]")){const i=+t.dataset.gen,m=prevMs(S.g[i]);if(buyGen(i,buyN(i))){note(i+2,"triangle",.07,.15);if(prevMs(S.g[i])>m){chord([4,7,11]);flash=.4;toast(`${S.g[i]} × ${GENS[i][0]}. Output jumps`)}update()}return}
+ if(t=q("[data-up]")){if(buyUp(UPS.find(u=>u.id===t.dataset.up))){chord([2,7]);render()}return}
+ if(q("#req")){if(S.q&&reqProg()>=S.q.n){const v=reqReward();earn(v);S.req++;float(X,Y-R*.4,"+"+f(v),1,"#6fc3b2");chord([0,4,9]);newReq();update()}return}
+ if(t=q("[data-tree]")){const n=TREE.find(x=>x[0]===t.dataset.tree),o=S.tr[n[0]],op=treeOpen(n);return modal(`<h2>${n[1]}</h2><p>${n[2]}.</p>${o?`<p class="note">Remembered.</p>`:op?`<button class="big" data-learn="${n[0]}" ${embFree()<n[3]?"disabled":""}>Remember for ${f(n[3])} ember${n[3]>1?"s":""}</button>`:`<p class="note">Remember “${TREE.find(x=>x[0]===n[4])[1]}” first.</p>`}<button class="big ghost" data-x>Close</button>`)}
+ if(t=q("[data-learn]")){if(buyTree(TREE.find(x=>x[0]===t.dataset.learn))){chord([0,4,7,12]);while(drift.length<nDrift())addDrift();save();closeM();render()}return}
+ if(q("#dark"))return modal(`<h2>Let it go dark?</h2><p>You'll gain <b>${f(embGain())} embers</b>. All light goes from ×${f(embBonus())} to ×${f(1+(S.emb+embGain())*(has("emb")?.06:.04))}, and the climb back is much faster.</p><p class="note">Resets light, crew and upgrades.</p><button class="big" id="dark2">Go dark</button><button class="big ghost" data-x>Not yet</button>`);
+ if(q("#dark2")){const g=goDark();closeM();if(g){combo=flareT=buffT=0;flash=1.8;shake=14;chord([12,9,7,4,0]);newReq();drawSky();save();render();toast(`Night ${S.nights}. ${f(g)} embers still warm`)}return}
+ if(q("#morn"))return modal(`<h2>Open the door</h2><p>It's light out. There's grass, or the idea of it. Somebody has left the kettle on.</p><p>You could stop here. Or take the shift for the next universe: embers and memories reset, but all light is <b>×25</b> and embers come <b>three times</b> as fast, forever.</p><button class="big" id="morn2">Take the next shift</button><button class="big ghost" data-x>Stay a while</button>`);
+ if(q("#morn2")){if(S.run>=DAWN){morning();closeM();flash=2;chord([0,4,7,12,12]);drift=[];while(drift.length<nDrift())addDrift();newReq();drawSky();save();render();toast("Good morning. Good night.")}return}
+ if(q("#snd")){S.snd=S.snd?0:1;note(4);return render()}
+ if(q("#bk"))return modal(`<h2>Back up or restore</h2><p class="note">Copy this code somewhere safe. To restore, paste a code over it.</p><textarea id="code">${btoa(JSON.stringify(S))}</textarea><button class="big" id="cp">Copy code</button><button class="big ghost" id="rs">Restore from code</button><button class="big ghost" data-x>Close</button>`);
+ if(q("#cp")){const a=$("#code");a.select();a.setSelectionRange(0,1e6);const ok=()=>q("#cp").textContent="Copied";try{navigator.clipboard.writeText(a.value).then(ok,()=>{document.execCommand("copy");ok()})}catch(_){document.execCommand("copy");ok()}return}
+ if(q("#rs")){try{const o=JSON.parse(atob($("#code").value.trim()));if(!Array.isArray(o.g)||o.g.length!==GENS.length)throw 0;S=Object.assign(fresh(),o);calcUps();drawSky();save();closeM();render()}catch(_){$("#rs").textContent="That code didn't work. Check it's complete"}}
+});
+// ---------- save, away time, loop ----------
+let last=Date.now(),lastSave=0;
+function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function away(sec){if(sec<60||!baseLps())return;const cap=(has("shift")?24:8)*3600,t=Math.min(sec,cap),v=baseLps()*t*(has("shift")?1:.5);earn(v);
+ modal(`<h2>The lamp stayed lit</h2><p>You were gone ${dur(sec)}. The crew gathered <b style="color:var(--lamp)">${f(v)} light</b>.</p>${sec>cap?`<p class="note">They stop after ${cap/3600} hours.</p>`:""}<button class="big" data-x>Back to work</button>`);chord([0,4,7])}
+function resume(){const n=Date.now(),g=(n-last)/1000;last=n;if(g>=60)away(g);else if(g>0)earn(baseLps()*g)}
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.g)S=Object.assign(fresh(),o)}catch(e){}
+calcUps();size();while(drift.length<nDrift())addDrift();if(!S.q)newReq();drawTabs();render();away((Date.now()-S.t)/1000);
+document.addEventListener("visibilitychange",()=>{if(document.hidden){save();last=Date.now()}else resume()});
+addEventListener("pagehide",save);addEventListener("resize",size);
+document.addEventListener("gesturestart",e=>e.preventDefault());
+let uiT=0,abT=0;
+function step(dt){S.time+=dt;earn(lps()*dt);beam=(beam+speed()*dt)%TAU;
+ if(flareT>0)flareT-=dt;if(buffT>0)buffT-=dt;if(combo&&(comboT-=dt)<=0){combo--;comboT=1.5}
+ if(has("auto")&&(autoT+=dt)>4){const d=drift.find(d=>Math.abs(ang(beam-d.a))<.12);if(d){autoT=0;doCatch(d,1)}}
+ if((abT+=dt)>.5){abT=0;autoBuy()}
+ if(comet){comet.t+=dt;comet.x+=comet.vx*dt;comet.y+=comet.vy*dt;if(comet.x<-60||comet.x>W+60)comet=null}
+ else if((cometIn-=dt)<=0){cometIn=rnd(60,130)*(has("bait")?.5:1);const l=Math.random()<.5;comet={x:l?-40:W+40,y:rnd(H*.3,H*.8),vx:(l?1:-1)*W/6,vy:rnd(-12,12),t:0};note(9,"sine",.05,1)}
+ while(S.sig<SIG.length&&S.all>=SIG[S.sig][0]){S.sig++;if(S.sig>1){toast("Radio: "+SIG[S.sig-1][1].toLowerCase());note(1,"sawtooth",.03,.3)}mark("log");if(tab==="log")dirty=true}
+}
+function loop(){const n=Date.now();let dt=(n-last)/1000;if(dt>=60)resume();else{last=n;dt=Math.max(0,dt);step(Math.min(dt,.1));if(dt>.1)earn(baseLps()*(dt-.1))}
+ if(S.g.reduce((a,b)=>a+b,0)!==skyN)drawSky();draw(Math.min(dt,.1));uiT+=dt;if(uiT>.12){uiT=0;dirty?render():update()}if(n-lastSave>5000){lastSave=n;save()}requestAnimationFrame(loop)}
+loop();
+if(S.sig<=1&&S.taps<1)setTimeout(()=>modal(`<h2>The universe went out at 4:12 this morning.</h2><p>You're on nights at the last lighthouse. Things still drift past in the dark.</p><p>Tap the sky <b style="color:var(--lamp)">as the beam crosses a drifter</b>. Ten in a row brings the lamp to Full Beam.</p><button class="big" data-x>Light the lamp</button>`),300);
+if("serviceWorker"in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+</script>
+</body>
+</html>
