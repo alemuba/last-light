@@ -1,7 +1,7 @@
 // Offline first: serve from cache, refresh the cache quietly when online.
-const C = "last-light-1";
-const FILES = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-512.png"];
-self.addEventListener("install", e => e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
+const C = "last-light-2";
+const FILES = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-512.png", "press.woff2", "vt.woff2"];
+self.addEventListener("install", e => e.waitUntil(caches.open(C).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith("last-light-") && x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET" || !e.request.url.startsWith(self.registration.scope)) return;
